@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Telemedicine AI Chat</title>
+
+<style>
+body {
+    margin: 0;
+    background: #e5e7eb;
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* Mobile Container */
+.mobile-frame {
+    width: 375px;
+    height: 667px;
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.25);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* Header */
+.header {
+    background: #2563eb;
+    color: #fff;
+    padding: 14px;
+    text-align: center;
+    font-weight: bold;
+}
+
+/* Chat Area */
+.chat-area {
+    flex: 1;
+    padding: 12px;
+    background: #f9fafb;
+    overflow-y: auto;
+}
+
+.message {
+    max-width: 75%;
+    padding: 10px;
+    border-radius: 12px;
+    font-size: 14px;
+    margin-bottom: 10px;
+    line-height: 1.4;
+}
+
+.user {
+    background: #2563eb;
+    color: white;
+    margin-left: auto;
+    border-bottom-right-radius: 0;
+}
+
+.ai {
+    background: #e5e7eb;
+    color: black;
+    margin-right: auto;
+    border-bottom-left-radius: 0;
+}
+
+.doctor {
+    background: #dcfce7;
+    color: #065f46;
+    margin-right: auto;
+    border-bottom-left-radius: 0;
+}
+
+/* Input Area */
+.input-area {
+    display: flex;
+    padding: 8px;
+    border-top: 1px solid #ddd;
+}
+
+.input-area input {
+    flex: 1;
+    padding: 10px;
+    border-radius: 20px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+    outline: none;
+}
+
+.input-area button {
+    margin-left: 8px;
+    width: 40px;
+    border-radius: 50%;
+    border: none;
+    background: #2563eb;
+    color: white;
+    cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<div class="mobile-frame">
+    <div class="header">Telemedicine AI Chat</div>
+
+    <div class="chat-area" id="chatArea">
+        <div class="message ai">
+            Halo, saya AI Asisten Medis. Silakan jelaskan keluhan Anda.
+        </div>
+    </div>
+
+    <div class="input-area">
+        <input type="text" id="userInput" placeholder="Tulis keluhan Anda...">
+        <button onclick="sendMessage()">➤</button>
+    </div>
+</div>
+
+<script>
+const chatArea = document.getElementById("chatArea");
+const userInput = document.getElementById("userInput");
+
+let doctorJoined = false;
+
+function sendMessage() {
+    const text = userInput.value.trim();
+    if (!text) return;
+
+    addMessage(text, "user");
+    userInput.value = "";
+
+    setTimeout(() => {
+        handleAI(text);
+    }, 700);
+}
+
+function addMessage(text, sender) {
+    const msg = document.createElement("div");
+    msg.className = "message " + sender;
+    msg.innerText = text;
+    chatArea.appendChild(msg);
+    chatArea.scrollTop = chatArea.scrollHeight;
+}
+
+function handleAI(text) {
+    const lower = text.toLowerCase();
+
+    // DARURAT
+    if (lower.includes("nyeri dada") || lower.includes("sesak")) {
+        addMessage(
+            "⚠️ Keluhan Anda terdeteksi sebagai kondisi darurat. Silakan segera menuju rumah sakit atau klinik terdekat.",
+            "ai"
+        );
+        return;
+    }
+
+    // NON DARURAT → Dokter masuk
+    addMessage(
+        "Keluhan Anda tergolong non-darurat. Saya akan menghubungkan Anda dengan dokter.",
+        "ai"
+    );
+
+    if (!doctorJoined) {
+        doctorJoined = true;
+        setTimeout(() => {
+            addMessage("👨‍⚕️ Dr. Andi (Dokter Umum) telah bergabung.", "doctor");
+            doctorReply();
+        }, 1200);
+    }
+}
+
+function doctorReply() {
+    setTimeout(() => {
+        addMessage(
+            "Halo, saya Dr. Andi. Saya akan membantu Anda. Bisa dijelaskan sejak kapan keluhan ini dirasakan?",
+            "doctor"
+        );
+    }, 800);
+}
+
+// Enter key support
+userInput.addEventListener("keypress", e => {
+    if (e.key === "Enter") sendMessage();
+});
+</script>
+
+</body>
+</html>
